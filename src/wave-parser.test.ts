@@ -108,6 +108,70 @@ describe("WAVE Parser - Composite Types", () => {
     expect(parseWave("any")).toBe("any");
   });
 
+  test("parses variants with nested structures", () => {
+    // Variant containing a record
+    expect(parseWave('user({ name: "Alice", age: 30, active: true })')).toEqual({
+      user: { name: "Alice", age: 30, active: true },
+    });
+
+    // Variant containing a tuple
+    expect(parseWave("coordinates((10.5, 20.3, 5.1))")).toEqual({
+      coordinates: [10.5, 20.3, 5.1],
+    });
+
+    // Variant containing a list of records
+    expect(parseWave('batch([{ id: 1, name: "item1" }, { id: 2, name: "item2" }])')).toEqual({
+      batch: [
+        { id: 1, name: "item1" },
+        { id: 2, name: "item2" },
+      ],
+    });
+
+    // Variant containing nested variants
+    expect(parseWave('response(ok({ data: "success", code: 200 }))')).toEqual({
+      response: { ok: { data: "success", code: 200 } },
+    });
+
+    // Variant containing options
+    expect(parseWave("config({ timeout: some(5000), retries: none })")).toEqual({
+      config: { timeout: 5000, retries: null },
+    });
+
+    // Variant containing flags
+    expect(parseWave('permissions({ user: "admin", flags: {read, write, execute} })')).toEqual({
+      permissions: { user: "admin", flags: ["read", "write", "execute"] },
+    });
+
+    // Complex nested structure within variant
+    expect(
+      parseWave(`task({
+      id: 123,
+      metadata: { 
+        created: "2023-01-01",
+        tags: ["urgent", "backend"]
+      },
+      status: ok("completed"),
+      assignees: [
+        { name: "Alice", role: "developer" },
+        { name: "Bob", role: "reviewer" }
+      ]
+    })`)
+    ).toEqual({
+      task: {
+        id: 123,
+        metadata: {
+          created: "2023-01-01",
+          tags: ["urgent", "backend"],
+        },
+        status: { ok: "completed" },
+        assignees: [
+          { name: "Alice", role: "developer" },
+          { name: "Bob", role: "reviewer" },
+        ],
+      },
+    });
+  });
+
   test("parses enums", () => {
     expect(parseWave("low")).toBe("low");
     expect(parseWave("medium")).toBe("medium");
