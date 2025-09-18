@@ -1,0 +1,14 @@
+{
+  "name": "ts-wave",
+  "author": "Andrue Anderson <andrue.anderson.cs@gmail.com>",
+  "description": "A typescript parser for WAVE (WebAssembly Value Encoding) format that translates WIT types into plain JavaScript objects.",
+  "type": "module",
+  "module": "index.ts",
+  "license": "MIT",
+  "devDependencies": {
+    "@types/bun": "latest"
+  },
+  "peerDependencies": {
+    "typescript": "^5"
+  }
+}
